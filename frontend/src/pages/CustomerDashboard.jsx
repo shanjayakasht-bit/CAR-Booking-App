@@ -3,12 +3,15 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Car, User, Calendar, MapPin, Navigation, Plus, FileText, ChevronRight, Star, Clock, Bell, Settings } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import LiveTracking from '../components/LiveTracking.jsx'
+import AIAssistant from '../components/AIAssistant.jsx'
+import { Bot } from 'lucide-react'
 
 const CustomerDashboard = () => {
   const [bookings, setBookings] = useState([])
   const [activeTab, setActiveTab] = useState('home')
   const [loading, setLoading] = useState(true)
   const [user, setUser] = useState(null)
+  const [isAIChatOpen, setIsAIChatOpen] = useState(false)
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -186,9 +189,14 @@ const CustomerDashboard = () => {
 
                            <div className="bg-slate-900 rounded-[2.5rem] p-8 text-white shadow-2xl relative overflow-hidden">
                               <div className="absolute bottom-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full -mr-16 -mb-16 blur-3xl"></div>
-                              <h4 className="text-lg font-black mb-4">Concierge Support</h4>
+                              <h4 className="text-lg font-black mb-4">AI Concierge Support</h4>
                               <p className="text-slate-400 text-sm font-medium mb-6 leading-relaxed">Your personal travel assistant is online. Need to change your route or add a stop?</p>
-                              <button className="w-full bg-white text-slate-900 py-4 rounded-2xl font-black text-sm hover:bg-amber-500 transition-colors">Start Live Chat</button>
+                              <button 
+                                onClick={() => setIsAIChatOpen(true)}
+                                className="w-full bg-white text-slate-900 py-4 rounded-2xl font-black text-sm hover:bg-amber-500 transition-colors flex items-center justify-center gap-2"
+                              >
+                                <Bot size={18} className="text-amber-500" /> Start Naga AI
+                              </button>
                            </div>
                         </div>
                      </div>
@@ -268,6 +276,28 @@ const CustomerDashboard = () => {
           </div>
         </div>
       </div>
+
+      {/* AI Assistant Overlay */}
+      <AIAssistant 
+        isOpen={isAIChatOpen} 
+        onClose={() => setIsAIChatOpen(false)} 
+        userData={user}
+        bookings={bookings}
+      />
+
+      {/* Floating AI Button */}
+      {!isAIChatOpen && (
+        <motion.button
+          initial={{ scale: 0, rotate: -45 }}
+          animate={{ scale: 1, rotate: 0 }}
+          whileHover={{ scale: 1.1 }}
+          onClick={() => setIsAIChatOpen(true)}
+          className="fixed bottom-10 right-10 w-16 h-16 bg-slate-900 text-white rounded-2xl flex items-center justify-center shadow-2xl z-50 border-4 border-white hover:bg-amber-500 transition-colors group"
+        >
+          <Bot size={28} className="group-hover:text-slate-900 transition-colors" />
+          <div className="absolute -top-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white animate-pulse"></div>
+        </motion.button>
+      )}
     </div>
   )
 }
